@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Suite - Cryptocurrency Portfolio Tracker</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      max-width: 1200px;
+      margin: 40px auto;
+      padding: 20px;
+      background: #f5f7fa;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px;
+      border-radius: 8px;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 2em;
+    }
+
+    .header p {
+      margin: 10px 0 0 0;
+      opacity: 0.9;
+    }
+
+    .test-controls {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .test-controls button {
+      background: #4a90e2;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      font-size: 1em;
+      cursor: pointer;
+      margin-right: 10px;
+      margin-bottom: 10px;
+      transition: all 0.3s ease;
+    }
+
+    .test-controls button:hover {
+      background: #357abd;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .test-controls button.secondary {
+      background: #6c757d;
+    }
+
+    .test-controls button.secondary:hover {
+      background: #5a6268;
+    }
+
+    .test-controls button.success {
+      background: #28a745;
+    }
+
+    .test-controls button.success:hover {
+      background: #218838;
+    }
+
+    .console-container {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      padding: 20px;
+      border-radius: 8px;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      min-height: 400px;
+      max-height: 600px;
+      overflow-y: auto;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .console-container::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    .console-container::-webkit-scrollbar-track {
+      background: #2d2d2d;
+    }
+
+    .console-container::-webkit-scrollbar-thumb {
+      background: #555;
+      border-radius: 5px;
+    }
+
+    .console-container::-webkit-scrollbar-thumb:hover {
+      background: #777;
+    }
+
+    .info-box {
+      background: #e7f3ff;
+      border-left: 4px solid #4a90e2;
+      padding: 15px;
+      margin-bottom: 20px;
+      border-radius: 4px;
+    }
+
+    .info-box h3 {
+      margin-top: 0;
+      color: #2c5282;
+    }
+
+    .info-box ul {
+      margin-bottom: 0;
+    }
+
+    .info-box code {
+      background: rgba(74, 144, 226, 0.1);
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: 'Courier New', monospace;
+    }
+
+    .warning-box {
+      background: #fff3cd;
+      border-left: 4px solid #ffc107;
+      padding: 15px;
+      margin-bottom: 20px;
+      border-radius: 4px;
+    }
+
+    .warning-box h3 {
+      margin-top: 0;
+      color: #856404;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🧪 Test Suite</h1>
+    <p>Cryptocurrency Portfolio Tracker - Automated Testing & Monitoring</p>
+  </div>
+
+  <div class="info-box">
+    <h3>📖 How to Use</h3>
+    <ul>
+      <li><strong>Run All Tests</strong> - Execute the complete test suite</li>
+      <li><strong>Show Dashboard</strong> - Display monitoring statistics and performance data</li>
+      <li><strong>Show Help</strong> - View available Logger commands</li>
+      <li><strong>Clear Console</strong> - Clear the browser console</li>
+    </ul>
+    <p><strong>Note:</strong> All test output appears in your browser's Developer Console (F12).</p>
+  </div>
+
+  <div class="warning-box">
+    <h3>⚠️ Before Running Tests</h3>
+    <p>Open your browser's Developer Console (F12 or Cmd+Option+I on Mac) to see test results, logging output, and monitoring dashboards.</p>
+  </div>
+
+  <div class="test-controls">
+    <h2>Test Controls</h2>
+    <button onclick="runAllTests()" class="success">🧪 Run All Tests</button>
+    <button onclick="Logger.dashboard()">📊 Show Dashboard</button>
+    <button onclick="Logger.help()">📖 Show Help</button>
+    <button onclick="Logger.showStats()">📈 Show Stats</button>
+    <button onclick="Logger.showPerformance()">⚡ Show Performance</button>
+    <button onclick="Logger.showLocalStorageInfo()">💿 Show Storage Info</button>
+    <button onclick="console.clear()" class="secondary">🗑️ Clear Console</button>
+  </div>
+
+  <div class="test-controls">
+    <h2>Logger Level Controls</h2>
+    <button onclick="Logger.setLevel('debug')">Debug Level</button>
+    <button onclick="Logger.setLevel('info')">Info Level</button>
+    <button onclick="Logger.setLevel('warn')">Warn Level</button>
+    <button onclick="Logger.setLevel('error')">Error Level</button>
+    <button onclick="Logger.disable()" class="secondary">Disable Logger</button>
+    <button onclick="Logger.enable()" class="success">Enable Logger</button>
+  </div>
+
+  <div class="test-controls">
+    <h2>Quick Links</h2>
+    <button onclick="window.location.href='index.html'">← Back to App</button>
+    <button onclick="window.open('https://github.com/hayimpapa/api-prices-add-to-portfolio', '_blank')" class="secondary">
+      View on GitHub
+    </button>
+  </div>
+
+  <div class="info-box">
+    <h3>🔍 Available in Console</h3>
+    <p>The following objects are available globally in the console for manual testing:</p>
+    <ul>
+      <li><code>Logger</code> - Advanced logging utility with performance monitoring</li>
+      <li><code>TestRunner</code> - Test execution and assertion framework</li>
+      <li><code>formatUSD(amount)</code> - Format numbers as USD currency</li>
+      <li><code>formatCrypto(amount)</code> - Format crypto amounts with precision</li>
+      <li><code>loadPortfolio()</code> - Load portfolio from localStorage</li>
+      <li><code>savePortfolio(data)</code> - Save portfolio to localStorage</li>
+      <li><code>clearPortfolio()</code> - Clear all portfolio data</li>
+    </ul>
+    <p><strong>Example:</strong> Try typing <code>Logger.dashboard()</code> in the console!</p>
+  </div>
+
+  <!-- Load scripts -->
+  <script src="./logger.js"></script>
+  <script src="./index.js"></script>
+  <script src="./test.js"></script>
+
+  <script>
+    // Function to run all tests
+    function runAllTests() {
+      console.clear();
+      console.log('%c━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'color: #4a90e2');
+      console.log('%c  🧪 RUNNING TEST SUITE', 'color: #4a90e2; font-size: 20px; font-weight: bold');
+      console.log('%c━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'color: #4a90e2');
+      console.log('');
+
+      // Reset test results
+      TestRunner.reset();
+
+      // Show results after all tests complete
+      setTimeout(() => {
+        const results = TestRunner.showResults();
+
+        console.log('');
+        console.log('%c━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'color: #4a90e2');
+
+        if (results.failed === 0) {
+          console.log('%c  ✅ ALL TESTS PASSED!', 'color: #28a745; font-size: 18px; font-weight: bold');
+          alert(`✅ All tests passed!\n\nPassed: ${results.passed}\nFailed: ${results.failed}\nSkipped: ${results.skipped}`);
+        } else {
+          console.log('%c  ❌ SOME TESTS FAILED', 'color: #dc3545; font-size: 18px; font-weight: bold');
+          alert(`⚠️ Some tests failed!\n\nPassed: ${results.passed}\nFailed: ${results.failed}\nSkipped: ${results.skipped}\n\nCheck console for details.`);
+        }
+
+        console.log('%c━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'color: #4a90e2');
+      }, 100);
+    }
+
+    // Welcome message
+    console.log('%c━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'color: #4a90e2');
+    console.log('%c  🧪 TEST SUITE LOADED', 'color: #4a90e2; font-size: 16px; font-weight: bold');
+    console.log('%c━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'color: #4a90e2');
+    console.log('');
+    console.log('%cWelcome to the Cryptocurrency Portfolio Tracker Test Suite!', 'font-size: 14px;');
+    console.log('');
+    console.log('%cQuick Start:', 'font-weight: bold; text-decoration: underline;');
+    console.log('  • Click "Run All Tests" button to execute all tests');
+    console.log('  • Use Logger.dashboard() to see monitoring info');
+    console.log('  • Use Logger.help() to see all available commands');
+    console.log('');
+    console.log('%cAvailable Commands:', 'font-weight: bold; text-decoration: underline;');
+    console.log('  • runAllTests() - Execute complete test suite');
+    console.log('  • Logger.dashboard() - Show full monitoring dashboard');
+    console.log('  • Logger.help() - Show logger command reference');
+    console.log('  • TestRunner.showResults() - Show last test results');
+    console.log('');
+    console.log('%c━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'color: #4a90e2');
+    console.log('');
+
+    // Auto-run tests on page load (optional - comment out if you don't want this)
+    // setTimeout(runAllTests, 500);
+  </script>
+</body>
+</html>

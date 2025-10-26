@@ -1,35 +1,118 @@
-<html>
-  <head>
-    <title>Project 1 - Gabor Devenyi, Ivan on Tech Academy</title>
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-    <script src="./index.js"></script>
-  </head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Cryptocurrency portfolio tracker - Track your crypto investments with live prices from CoinGecko">
+  <title>Cryptocurrency Portfolio Tracker - Gabor Devenyi</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
 
- <body>
-   <center><h1>Gabor's cryptocurrency project</h1></center>
+<body>
+  <!-- Header Section -->
+  <header class="header">
+    <h1>Cryptocurrency Portfolio Tracker</h1>
+    <p>Track your crypto investments with real-time market data</p>
+  </header>
 
-    <center>
-    <form>
-      <label>Choose a crypto to buy:</label>
-        <select id="select" onchange={calcCrypto()}>
-        </select>
-        <br><br>
-        Amount to add in USD: <input type=number placeholder="Amount to add in USD" id="amountUSD" onkeypress={calcCrypto()}>
-        <br><br>
-<!--        
-        Cryptocurrency amount: <font color="#555555" id="amountToHolding"></font> 
--->
-        Cryptocurrency amount: <label  id="amountToHolding"></label>
-        <br><br>
-        <input type="button" value="Add to portfolio" id=submitSelection onClick={addToPortfolio()}>
+  <!-- Main Container -->
+  <div class="container">
+    <!-- Portfolio Statistics -->
+    <section class="portfolio-stats" id="portfolioStats" aria-label="Portfolio Statistics">
+      <div class="stat-card">
+        <div class="stat-label">Total Portfolio Value</div>
+        <div class="stat-value" id="totalValue">$0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Number of Holdings</div>
+        <div class="stat-value" id="holdingsCount">0</div>
+      </div>
+    </section>
+
+    <!-- Portfolio Controls -->
+    <section class="portfolio-controls" aria-label="Add to Portfolio">
+      <h2>Add to Portfolio</h2>
+
+      <form id="portfolioForm" aria-label="Portfolio form">
+        <div class="form-group">
+          <label for="cryptoSelect">Choose a cryptocurrency:</label>
+          <select id="cryptoSelect" name="cryptocurrency" required aria-required="true">
+            <option value="">Loading cryptocurrencies...</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="amountUSD">Amount to invest (USD):</label>
+          <input
+            type="number"
+            id="amountUSD"
+            name="amount"
+            placeholder="Enter amount in USD"
+            min="0"
+            step="0.01"
+            required
+            aria-required="true"
+            aria-describedby="calculatedAmount"
+          >
+        </div>
+
+        <div class="calculated-amount" id="calculatedAmount" aria-live="polite">
+          <div class="label">Cryptocurrency Amount:</div>
+          <div class="value" id="amountToHolding">Enter an amount to calculate</div>
+        </div>
+
+        <div class="button-group">
+          <button type="submit" class="btn-primary" id="addToPortfolioBtn" aria-label="Add selected cryptocurrency to portfolio">
+            Add to Portfolio
+          </button>
+          <button type="button" class="btn-danger" id="clearPortfolioBtn" aria-label="Clear entire portfolio">
+            Clear Portfolio
+          </button>
+          <button type="button" class="btn-secondary" id="exportPortfolioBtn" aria-label="Export portfolio data">
+            Export Portfolio
+          </button>
+          <button type="button" class="btn-success" id="importPortfolioBtn" aria-label="Import portfolio data">
+            Import Portfolio
+          </button>
+        </div>
       </form>
-    </center>
+    </section>
 
-  <!-- This is just a placeholder table for my design at this stage, how I want to display the list of cryptocurrencies
-  from Coingecko and the actions I want to do -->
+    <!-- Cryptocurrency Table -->
+    <section class="table-container" aria-label="Cryptocurrency List">
+      <h2>Live Cryptocurrency Prices</h2>
+      <table id="cryptoTable" aria-label="Cryptocurrency prices and holdings">
+        <thead>
+          <tr>
+            <th scope="col">Cryptocurrency</th>
+            <th scope="col">Price (USD)</th>
+            <th scope="col">24h Change</th>
+            <th scope="col">Your Holdings</th>
+            <th scope="col">Value (USD)</th>
+          </tr>
+        </thead>
+        <tbody id="cryptoTableBody">
+          <tr>
+            <td colspan="5" class="loading">Loading cryptocurrency data</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
 
+  <!-- Hidden file input for import functionality -->
+  <input type="file" id="importFileInput" accept=".json" style="display: none;" aria-hidden="true">
 
-       <center><table id="crypto" border=1>
-     </table></center>
- </body>
+  <!-- Load JavaScript at the end for better performance -->
+  <script src="./logger.js"></script>
+  <script src="./index.js"></script>
+
+  <!-- Development Tools Notice -->
+  <script>
+    console.log('%c💡 Development Tools Available', 'color: #4a90e2; font-size: 14px; font-weight: bold;');
+    console.log('%cUse Logger.dashboard() to see monitoring dashboard', 'color: #6c757d; font-style: italic;');
+    console.log('%cUse Logger.help() to see all available commands', 'color: #6c757d; font-style: italic;');
+    console.log('%cVisit test.html to run the test suite', 'color: #6c757d; font-style: italic;');
+  </script>
+</body>
 </html>
