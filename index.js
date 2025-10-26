@@ -72,10 +72,11 @@ const createElement = (tag, textContent = '', className = '') => {
  */
 const savePortfolio = (portfolio) => {
   try {
-    localStorage.setItem(PORTFOLIO_STORAGE_KEY, JSON.stringify(portfolio));
-    console.log('✓ Portfolio saved to localStorage');
+    const jsonString = JSON.stringify(portfolio);
+    localStorage.setItem(PORTFOLIO_STORAGE_KEY, jsonString);
+    Logger.storage('SAVE', PORTFOLIO_STORAGE_KEY, jsonString.length);
   } catch (error) {
-    console.error('Error saving portfolio:', error);
+    Logger.error('Failed to save portfolio', error);
     alert('Warning: Could not save portfolio data. Your browser storage may be full.');
   }
 };
@@ -88,11 +89,11 @@ const loadPortfolio = () => {
     const portfolioData = localStorage.getItem(PORTFOLIO_STORAGE_KEY);
     if (portfolioData) {
       const portfolio = JSON.parse(portfolioData);
-      console.log('✓ Portfolio loaded from localStorage');
+      Logger.storage('LOAD', PORTFOLIO_STORAGE_KEY, portfolioData.length);
       return portfolio;
     }
   } catch (error) {
-    console.error('Error loading portfolio:', error);
+    Logger.error('Failed to load portfolio', error);
   }
   return {};
 };
@@ -124,10 +125,10 @@ const getHolding = (symbol) => {
 const clearPortfolio = () => {
   try {
     localStorage.removeItem(PORTFOLIO_STORAGE_KEY);
-    console.log('✓ Portfolio cleared');
+    Logger.storage('CLEAR', PORTFOLIO_STORAGE_KEY);
     return true;
   } catch (error) {
-    console.error('Error clearing portfolio:', error);
+    Logger.error('Failed to clear portfolio', error);
     return false;
   }
 };
@@ -150,7 +151,11 @@ const isCacheValid = () => {
  * Fetch cryptocurrency data from CoinGecko API
  */
 const fetchCryptoData = async () => {
+  Logger.perf.start('api-fetch');
+
   try {
+    Logger.api('Fetching cryptocurrency data from CoinGecko');
+
     const response = await fetch(API_URL);
 
     if (!response.ok) {
@@ -167,15 +172,18 @@ const fetchCryptoData = async () => {
     cachedCryptoData = data;
     lastFetchTime = Date.now();
 
-    console.log(`✓ Fetched ${data.length} cryptocurrencies from API`);
+    const duration = Logger.perf.end('api-fetch');
+    Logger.success(`Fetched ${data.length} cryptocurrencies in ${duration}ms`);
+
     return data;
 
   } catch (error) {
-    console.error('Error fetching cryptocurrency data:', error);
+    Logger.perf.end('api-fetch', false);
+    Logger.error('Failed to fetch cryptocurrency data', error);
 
     // Use cached data as fallback
     if (cachedCryptoData) {
-      console.warn('⚠ Using cached data due to API error');
+      Logger.warn('Using cached data due to API error');
       return cachedCryptoData;
     }
 
@@ -188,9 +196,10 @@ const fetchCryptoData = async () => {
  */
 const getCryptoData = async () => {
   if (isCacheValid()) {
-    console.log('✓ Using cached cryptocurrency data');
+    Logger.cache(true, 'Cryptocurrency data');
     return cachedCryptoData;
   }
+  Logger.cache(false, 'Cryptocurrency data - fetching new');
   return await fetchCryptoData();
 };
 
@@ -294,6 +303,8 @@ const showErrorState = (message) => {
  * Using safe DOM manipulation to prevent XSS
  */
 const populateTable = (cryptoData) => {
+  Logger.perf.start('dom-populate-table');
+
   const tbody = document.getElementById('cryptoTableBody');
   if (!tbody) return;
 
@@ -339,7 +350,8 @@ const populateTable = (cryptoData) => {
     valueCell.textContent = value > 0 ? formatUSD(value) : '$0.00';
   });
 
-  console.log(`✓ Populated table with ${cryptoData.length} cryptocurrencies`);
+  const duration = Logger.perf.end('dom-populate-table');
+  Logger.dom(`Populated table with ${cryptoData.length} rows in ${duration}ms`);
 };
 
 /**
@@ -366,14 +378,17 @@ const populateDropdown = (cryptoData) => {
     select.appendChild(option);
   });
 
-  console.log(`✓ Populated dropdown with ${cryptoData.length} cryptocurrencies`);
+  Logger.dom(`Populated dropdown with ${cryptoData.length} options`);
 };
 
 /**
  * Initialize and load cryptocurrency data
  */
 const initializeCryptoData = async () => {
+  Logger.perf.start('app-initialization');
+
   try {
+    Logger.info('Initializing cryptocurrency data');
     showLoadingState();
 
     const cryptoData = await fetchCryptoData();
@@ -385,11 +400,15 @@ const initializeCryptoData = async () => {
     // Restore message if portfolio exists
     const portfolioSize = getHoldingsCount();
     if (portfolioSize > 0) {
-      console.log(`✓ Restored portfolio with ${portfolioSize} holdings`);
+      Logger.success(`Restored portfolio with ${portfolioSize} holdings`);
     }
 
+    const duration = Logger.perf.end('app-initialization');
+    Logger.success(`Application initialized in ${duration}ms`);
+
   } catch (error) {
-    console.error('Failed to initialize:', error);
+    Logger.perf.end('app-initialization', false);
+    Logger.error('Failed to initialize application', error);
     showErrorState(error.message);
     alert('Failed to load cryptocurrency data. Please check your internet connection and refresh the page.');
   }
@@ -409,6 +428,8 @@ const handleCalculateCrypto = async () => {
 
   if (!amountUSDInput || !cryptoSelect || !amountDisplay) return;
 
+  Logger.perf.start('calc-crypto');
+
   try {
     const usdAmount = parseFloat(amountUSDInput.value);
     const selectedSymbol = cryptoSelect.value;
@@ -416,11 +437,13 @@ const handleCalculateCrypto = async () => {
     // Validate inputs
     if (!selectedSymbol) {
       amountDisplay.textContent = 'Please select a cryptocurrency';
+      Logger.perf.end('calc-crypto', false);
       return;
     }
 
     if (isNaN(usdAmount) || usdAmount <= 0) {
       amountDisplay.textContent = 'Please enter a valid amount';
+      Logger.perf.end('calc-crypto', false);
       return;
     }
 
@@ -430,6 +453,7 @@ const handleCalculateCrypto = async () => {
 
     if (!selectedCrypto) {
       amountDisplay.textContent = 'Error: Cryptocurrency not found';
+      Logger.perf.end('calc-crypto', false);
       return;
     }
 
@@ -437,8 +461,12 @@ const handleCalculateCrypto = async () => {
     const cryptoAmount = usdAmount / selectedCrypto.current_price;
     amountDisplay.textContent = `${formatCrypto(cryptoAmount)} ${selectedSymbol.toUpperCase()}`;
 
+    const duration = Logger.perf.end('calc-crypto');
+    Logger.debug(`Calculated ${formatCrypto(cryptoAmount)} ${selectedSymbol.toUpperCase()} from ${formatUSD(usdAmount)} in ${duration}ms`);
+
   } catch (error) {
-    console.error('Error calculating crypto amount:', error);
+    Logger.perf.end('calc-crypto', false);
+    Logger.error('Failed to calculate crypto amount', error);
     amountDisplay.textContent = 'Error calculating amount';
   }
 };
@@ -448,6 +476,8 @@ const handleCalculateCrypto = async () => {
  */
 const handleAddToPortfolio = (event) => {
   event.preventDefault();
+
+  Logger.perf.start('add-to-portfolio');
 
   try {
     const cryptoSelect = document.getElementById('cryptoSelect');
@@ -462,12 +492,14 @@ const handleAddToPortfolio = (event) => {
     // Validate selection
     if (!selectedSymbol) {
       alert('Please select a cryptocurrency!');
+      Logger.perf.end('add-to-portfolio', false);
       return;
     }
 
     // Validate calculated amount
     if (!displayText || displayText.includes('Please') || displayText.includes('Error')) {
       alert('Please enter a valid USD amount to calculate!');
+      Logger.perf.end('add-to-portfolio', false);
       return;
     }
 
@@ -475,6 +507,7 @@ const handleAddToPortfolio = (event) => {
     const amountMatch = displayText.match(/^([\d.]+)/);
     if (!amountMatch) {
       alert('Invalid amount calculated. Please try again.');
+      Logger.perf.end('add-to-portfolio', false);
       return;
     }
 
@@ -482,6 +515,7 @@ const handleAddToPortfolio = (event) => {
 
     if (isNaN(amountToAdd) || amountToAdd <= 0) {
       alert('Invalid amount calculated. Please try again.');
+      Logger.perf.end('add-to-portfolio', false);
       return;
     }
 
@@ -517,11 +551,15 @@ const handleAddToPortfolio = (event) => {
     amountDisplay.textContent = 'Enter an amount to calculate';
     cryptoSelect.value = '';
 
+    const duration = Logger.perf.end('add-to-portfolio');
+    Logger.user(`Added ${formatCrypto(amountToAdd)} ${selectedSymbol.toUpperCase()} to portfolio (${duration}ms)`);
+
     // Success feedback
     alert(`✓ Successfully added ${formatCrypto(amountToAdd)} ${selectedSymbol.toUpperCase()} to your portfolio!\n\nYour portfolio is automatically saved.`);
 
   } catch (error) {
-    console.error('Error adding to portfolio:', error);
+    Logger.perf.end('add-to-portfolio', false);
+    Logger.error('Failed to add to portfolio', error);
     alert('An error occurred while adding to your portfolio. Please try again.');
   }
 };
@@ -532,7 +570,12 @@ const handleAddToPortfolio = (event) => {
 const handleClearPortfolio = () => {
   const confirmed = confirm('Are you sure you want to clear your entire portfolio?\n\nThis action cannot be undone!');
 
-  if (!confirmed) return;
+  if (!confirmed) {
+    Logger.user('Cancelled portfolio clear');
+    return;
+  }
+
+  Logger.perf.start('clear-portfolio');
 
   try {
     const success = clearPortfolio();
@@ -562,13 +605,18 @@ const handleClearPortfolio = () => {
       if (amountUSDInput) amountUSDInput.value = '';
       if (amountDisplay) amountDisplay.textContent = 'Enter an amount to calculate';
 
+      const duration = Logger.perf.end('clear-portfolio');
+      Logger.user(`Cleared entire portfolio (${duration}ms)`);
+
       alert('✓ Portfolio cleared successfully!');
     } else {
+      Logger.perf.end('clear-portfolio', false);
       alert('Failed to clear portfolio. Please try again.');
     }
 
   } catch (error) {
-    console.error('Error clearing portfolio:', error);
+    Logger.perf.end('clear-portfolio', false);
+    Logger.error('Failed to clear portfolio', error);
     alert('An error occurred while clearing your portfolio. Please try again.');
   }
 };
@@ -577,11 +625,14 @@ const handleClearPortfolio = () => {
  * Export portfolio to JSON file
  */
 const handleExportPortfolio = () => {
+  Logger.perf.start('export-portfolio');
+
   try {
     const portfolio = loadPortfolio();
 
     if (Object.keys(portfolio).length === 0) {
       alert('Your portfolio is empty. Add some cryptocurrencies before exporting.');
+      Logger.perf.end('export-portfolio', false);
       return;
     }
 
@@ -612,10 +663,14 @@ const handleExportPortfolio = () => {
     // Clean up
     URL.revokeObjectURL(url);
 
+    const duration = Logger.perf.end('export-portfolio');
+    Logger.user(`Exported portfolio with ${getHoldingsCount()} holdings (${jsonString.length} bytes, ${duration}ms)`);
+
     alert('✓ Portfolio exported successfully!');
 
   } catch (error) {
-    console.error('Error exporting portfolio:', error);
+    Logger.perf.end('export-portfolio', false);
+    Logger.error('Failed to export portfolio', error);
     alert('Failed to export portfolio. Please try again.');
   }
 };
@@ -638,6 +693,9 @@ const handleFileSelect = (event) => {
   const file = event.target.files[0];
   if (!file) return;
 
+  Logger.perf.start('import-portfolio');
+  Logger.user(`Importing portfolio from file: ${file.name} (${file.size} bytes)`);
+
   const reader = new FileReader();
 
   reader.onload = (e) => {
@@ -649,15 +707,21 @@ const handleFileSelect = (event) => {
         throw new Error('Invalid portfolio file format');
       }
 
+      const holdingsCount = Object.keys(importData.portfolio).length;
+
       // Confirm before importing
       const confirmed = confirm(
         `Import Portfolio?\n\n` +
-        `Holdings: ${Object.keys(importData.portfolio).length}\n` +
+        `Holdings: ${holdingsCount}\n` +
         `Export Date: ${new Date(importData.exportDate).toLocaleString()}\n\n` +
         `This will replace your current portfolio!`
       );
 
-      if (!confirmed) return;
+      if (!confirmed) {
+        Logger.user('Cancelled portfolio import');
+        Logger.perf.end('import-portfolio', false);
+        return;
+      }
 
       // Save imported portfolio
       savePortfolio(importData.portfolio);
@@ -668,10 +732,14 @@ const handleFileSelect = (event) => {
         updatePortfolioStats();
       }
 
+      const duration = Logger.perf.end('import-portfolio');
+      Logger.user(`Imported portfolio with ${holdingsCount} holdings (${duration}ms)`);
+
       alert('✓ Portfolio imported successfully!');
 
     } catch (error) {
-      console.error('Error importing portfolio:', error);
+      Logger.perf.end('import-portfolio', false);
+      Logger.error('Failed to import portfolio', error);
       alert('Failed to import portfolio. Please ensure the file is valid.');
     } finally {
       // Reset file input
@@ -680,6 +748,8 @@ const handleFileSelect = (event) => {
   };
 
   reader.onerror = () => {
+    Logger.perf.end('import-portfolio', false);
+    Logger.error('Failed to read import file');
     alert('Failed to read file. Please try again.');
   };
 
@@ -736,7 +806,7 @@ const setupEventListeners = () => {
     fileInput.addEventListener('change', handleFileSelect);
   }
 
-  console.log('✓ Event listeners initialized');
+  Logger.success('Event listeners initialized');
 };
 
 // ============================================================================
@@ -747,12 +817,15 @@ const setupEventListeners = () => {
  * Initialize the application
  */
 const initApp = () => {
-  console.log('🚀 Initializing Cryptocurrency Portfolio Tracker...');
+  Logger.group('🚀 Application Startup');
+  Logger.info('Initializing Cryptocurrency Portfolio Tracker');
+  Logger.info(`Environment: ${navigator.userAgent.includes('Mobile') ? 'Mobile' : 'Desktop'}`);
+  Logger.info(`localStorage available: ${typeof(Storage) !== 'undefined'}`);
 
   setupEventListeners();
   initializeCryptoData();
 
-  console.log('✓ Application initialized successfully');
+  Logger.groupEnd();
 };
 
 // Wait for DOM to be fully loaded

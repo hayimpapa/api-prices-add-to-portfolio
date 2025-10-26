@@ -104,6 +104,15 @@
   <input type="file" id="importFileInput" accept=".json" style="display: none;" aria-hidden="true">
 
   <!-- Load JavaScript at the end for better performance -->
+  <script src="./logger.js"></script>
   <script src="./index.js"></script>
+
+  <!-- Development Tools Notice -->
+  <script>
+    console.log('%c💡 Development Tools Available', 'color: #4a90e2; font-size: 14px; font-weight: bold;');
+    console.log('%cUse Logger.dashboard() to see monitoring dashboard', 'color: #6c757d; font-style: italic;');
+    console.log('%cUse Logger.help() to see all available commands', 'color: #6c757d; font-style: italic;');
+    console.log('%cVisit test.html to run the test suite', 'color: #6c757d; font-style: italic;');
+  </script>
 </body>
 </html>
