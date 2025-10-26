@@ -3,6 +3,60 @@ var cachedCryptoData = null;
 var lastFetchTime = null;
 const CACHE_DURATION = 60000; // Cache for 60 seconds
 
+// localStorage key for portfolio data
+const PORTFOLIO_STORAGE_KEY = 'cryptoPortfolio';
+
+// Save portfolio to localStorage
+function savePortfolio(portfolio) {
+  try {
+    localStorage.setItem(PORTFOLIO_STORAGE_KEY, JSON.stringify(portfolio));
+    console.log('Portfolio saved to localStorage');
+  } catch (error) {
+    console.error('Error saving portfolio to localStorage:', error);
+    // If localStorage is full or unavailable, fail silently
+  }
+}
+
+// Load portfolio from localStorage
+function loadPortfolio() {
+  try {
+    const portfolioData = localStorage.getItem(PORTFOLIO_STORAGE_KEY);
+    if (portfolioData) {
+      const portfolio = JSON.parse(portfolioData);
+      console.log('Portfolio loaded from localStorage:', portfolio);
+      return portfolio;
+    }
+  } catch (error) {
+    console.error('Error loading portfolio from localStorage:', error);
+  }
+  return {}; // Return empty portfolio if nothing saved
+}
+
+// Update a specific cryptocurrency holding
+function updateHolding(symbol, amount) {
+  const portfolio = loadPortfolio();
+  portfolio[symbol] = amount;
+  savePortfolio(portfolio);
+}
+
+// Get holding for a specific cryptocurrency
+function getHolding(symbol) {
+  const portfolio = loadPortfolio();
+  return portfolio[symbol] || 0;
+}
+
+// Clear entire portfolio
+function clearPortfolio() {
+  try {
+    localStorage.removeItem(PORTFOLIO_STORAGE_KEY);
+    console.log('Portfolio cleared from localStorage');
+    return true;
+  } catch (error) {
+    console.error('Error clearing portfolio:', error);
+    return false;
+  }
+}
+
 // Centralized function to fetch cryptocurrency data with error handling
 async function fetchCryptoData() {
   const api_url = 'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&sparkline=false';
@@ -82,6 +136,9 @@ async function getPrice() {
     // Clear the select dropdown
     document.getElementById("select").innerHTML = '';
 
+    // Load saved portfolio data
+    const savedPortfolio = loadPortfolio();
+
     // Populate table and dropdown
     for (let i = 0; i < apiData.length; i++) {
       const currentName = apiData[i].name;
@@ -98,18 +155,27 @@ async function getPrice() {
         priceChangeBGColor = "#000000";
       }
 
+      // Get saved holding for this cryptocurrency (default to 0)
+      const savedHolding = savedPortfolio[currentSymbol] || 0;
+
       document.getElementById("crypto").innerHTML += `
         <tr>
           <td>${currentName} (${currentSymbol})</td>
           <td><b>$ ${currentPrice}</b></td>
           <td><font color=${priceChangeBGColor}>${priceChange24h} %</font></td>
-          <td id=${currentSymbol}_holding>0</td>
+          <td id=${currentSymbol}_holding>${savedHolding}</td>
         </tr>
       `;
 
       document.getElementById("select").innerHTML += `
         <option value=${currentSymbol}>${currentName}</option>
       `;
+    }
+
+    // Show portfolio restoration message if data was loaded
+    const portfolioSize = Object.keys(savedPortfolio).length;
+    if (portfolioSize > 0) {
+      console.log(`Restored portfolio with ${portfolioSize} cryptocurrency holdings`);
     }
 
   } catch (error) {
@@ -211,18 +277,64 @@ function addToPortfolio() {
     const balance = parseFloat(holdingElement.textContent) || 0;
     const newBalance = parseFloat((balance + amountInCrypto).toFixed(8));
 
-    // Update the holdings
+    // Update the holdings in the UI
     holdingElement.innerHTML = newBalance;
+
+    // Save to localStorage
+    updateHolding(addToThisSymbol, newBalance);
 
     // Clear the input field and calculated amount
     $("#amountUSD").val('');
     document.getElementById("amountToHolding").innerHTML = '';
 
     // Show success feedback
-    alert(`Successfully added ${amountInCrypto.toFixed(8)} ${addToThisSymbol.toUpperCase()} to your portfolio!`);
+    alert(`Successfully added ${amountInCrypto.toFixed(8)} ${addToThisSymbol.toUpperCase()} to your portfolio!\n\nYour portfolio is automatically saved.`);
 
   } catch (error) {
     console.error('Error adding to portfolio:', error);
     alert("An error occurred while adding to your portfolio. Please try again.");
+  }
+}
+
+// Clear portfolio UI function
+function clearPortfolioUI() {
+  try {
+    // Confirm with user
+    const confirmed = confirm("Are you sure you want to clear your entire portfolio?\n\nThis action cannot be undone!");
+
+    if (!confirmed) {
+      return;
+    }
+
+    // Clear from localStorage
+    const success = clearPortfolio();
+
+    if (success) {
+      // Reset all holdings in the UI to 0
+      const portfolio = loadPortfolio();
+
+      // Find all holding elements and reset them
+      if (cachedCryptoData) {
+        for (let i = 0; i < cachedCryptoData.length; i++) {
+          const symbol = cachedCryptoData[i].symbol;
+          const holdingElement = document.getElementById(symbol + "_holding");
+          if (holdingElement) {
+            holdingElement.innerHTML = "0";
+          }
+        }
+      }
+
+      // Clear input fields
+      $("#amountUSD").val('');
+      document.getElementById("amountToHolding").innerHTML = '';
+
+      alert("Portfolio cleared successfully!");
+    } else {
+      alert("Failed to clear portfolio. Please try again.");
+    }
+
+  } catch (error) {
+    console.error('Error clearing portfolio UI:', error);
+    alert("An error occurred while clearing your portfolio. Please try again.");
   }
 }
